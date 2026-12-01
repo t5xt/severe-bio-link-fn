@@ -106,9 +106,25 @@ body.playing .cover{box-shadow:none}
 #pp:hover{transform:scale(1.07)}
 #pp svg{width:14px;height:14px;fill:currentColor}
 #vol{width:52px}
+
+/* playlist */
+.plist{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.16,1,.3,1),opacity .3s,visibility .45s}
+.plist.open{grid-template-rows:1fr;opacity:1;visibility:visible}
+.plist-in{overflow:hidden;min-height:0}
+.plist ul{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line);max-height:180px;overflow-y:auto}
+.plist li{margin:0}
+.trk{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:8px;transition:background .2s}
+.trk:hover{background:rgba(255,255,255,.08)}
+.trk img{width:30px;height:30px;border-radius:6px;object-fit:cover;flex:none;background:#111}
+.trk .tm{min-width:0;flex:1}
+.trk b{display:block;font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk span{display:block;color:var(--mute);font-size:11px}
+.trk.cur b{color:#fff;font-weight:600}
+.trk .dot{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;opacity:0}
+.trk.cur .dot{opacity:1}
 a:focus-visible,button:focus-visible,input:focus-visible,#gate:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (max-width:420px){.card{padding:34px 20px 22px}#vol{width:52px}}
-@media (prefers-reduced-motion:reduce){.card,#gate,.ambient{transition:none}.caret,#gate span,body.playing .eq i{animation:none}.eq i{height:10px}}
+@media (prefers-reduced-motion:reduce){.card,#gate,.ambient,.plist{transition:none}.caret,#gate span,body.playing .eq i{animation:none}.eq i{height:10px}}
 </style>
 </head>
 <body>
@@ -124,15 +140,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,#gate:focus-visible{out
   <p class="bio">too rich to work, too poor to retire</p>
 
   <div class="links">
-    <button class="spot" id="dc" type="button" data-tip="Discord: severe" aria-label="Discord, copy username severe"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 0-6.4 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.5.3 18a20 20 0 0 0 6 3l.7-1.1a13 13 0 0 1-2-1l.5-.4a14.3 14.3 0 0 0 12.1 0l.5.4c-.6.4-1.3.7-2 1l.7 1.1a20 20 0 0 0 6-3c.4-5.2-.7-9.7-3.5-13.6ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg></button>
-    <a class="spot" href="https://www.roblox.com/users/10786205088/profile" target="_blank" rel="noopener" data-tip="Roblox: @sadvampsong" aria-label="Roblox, @sadvampsong"><svg viewBox="0 0 24 24"><path d="M5.2 1 1 18.8 18.8 23 23 5.2 5.2 1Zm8.6 13.6-4.4-1.1 1.1-4.4 4.4 1.1-1.1 4.4Z"/></svg></a>
-    <a class="spot" href="https://t.me/severe84" target="_blank" rel="noopener" data-tip="Telegram: @severe84" aria-label="Telegram, @severe84"><svg viewBox="0 0 24 24"><path d="M22 3.5 2.7 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.8.9.8s.6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L23.3 5c.3-1.300-.5-1.900-1.300-1.500ZM9 13.700l9.400-5.900c.4-.3.800-.1.500.2l-7.800 7-.3 3.300L9 13.700Z"/></svg></a>
+    <button class="spot" id="dc" type="button" data-tip="@severe8" aria-label="Discord, copy username @severe8"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 0-6.4 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.5.3 18a20 20 0 0 0 6 3l.7-1.1a13 13 0 0 1-2-1l.5-.4a14.3 14.3 0 0 0 12.1 0l.5.4c-.6.4-1.3.7-2 1l.7 1.1a20 20 0 0 0 6-3c.4-5.2-.7-9.7-3.5-13.6ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg></button>
+    <a class="spot" href="https://www.roblox.com/users/10786205088/profile" target="_blank" rel="noopener" data-tip="@sadvampsong" aria-label="Roblox, @sadvampsong"><svg viewBox="0 0 24 24"><path d="M5.2 1 1 18.8 18.8 23 23 5.2 5.2 1Zm8.6 13.6-4.4-1.1 1.1-4.4 4.4 1.1-1.1 4.4Z"/></svg></a>
+    <a class="spot" href="https://t.me/severe84" target="_blank" rel="noopener" data-tip="@severe84" aria-label="Telegram, @severe84"><svg viewBox="0 0 24 24"><path d="M22 3.5 2.7 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.8.9.8s.6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L23.3 5c.3-1.300-.5-1.900-1.300-1.500ZM9 13.700l9.400-5.900c.4-.3.800-.1.500.2l-7.800 7-.3 3.300L9 13.700Z"/></svg></a>
   </div>
 
   <div class="player">
     <div class="top">
       <img class="cover" src="assets/cover.jpg" alt="">
-      <div class="meta"><b>eternalgenocide</b><span>TOTGEBOREN</span></div>
+      <div class="meta"><b id="tt">eternalgenocide</b><span id="ta">TOTGEBOREN</span></div>
       <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
@@ -148,11 +164,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,#gate:focus-visible{out
         <button class="ib" id="fw" type="button" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path transform="translate(24 0) scale(-1 1)" d="M12 5V1L7 5.5 12 10V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="700" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
       </div>
       <div class="side r">
-        <button class="ib on" id="lp" type="button" aria-label="Loop" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4V7H5v3H3V6a1 1 0 0 1 1-1h13V2zM7 22l-4-4 4-4v3h12v-3h2v4a1 1 0 0 1-1 1H7v3z"/></svg></button>
+        <button class="ib" id="lp" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="pl"><svg viewBox="0 0 24 24"><path d="M3 6h13v2H3V6zm0 5h13v2H3v-2zm0 5h8v2H3v-2zm14-4.5V16.2A3 3 0 1 0 19 19v-7.5h3V9h-5v2.5z"/></svg></button>
       </div>
     </div>
+    <div class="plist" id="pl" aria-hidden="true"><div class="plist-in"><ul id="pll"></ul></div></div>
   </div>
-  <audio id="au" src="assets/song.mp3" loop preload="auto"></audio>
+  <audio id="au" preload="auto"></audio>
 </main>
 
 <script>
@@ -213,9 +230,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,#gate:focus-visible{out
   vol.addEventListener('input',function(){au.volume=+vol.value;vol.style.setProperty('--p',vol.value*100+'%')});
   document.querySelectorAll('.links .spot').forEach(function(el){el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
   $('dc').addEventListener('click',function(){
-    var b=$('dc'),old='Discord: severe';
-    try{navigator.clipboard.writeText('severe')}catch(e){}
-    b.dataset.tip='Copied severe';b.classList.add('show');
+    var b=$('dc'),old='@severe8';
+    try{navigator.clipboard.writeText('@severe8')}catch(e){}
+    b.dataset.tip='Copied @severe8';b.classList.add('show');
     setTimeout(function(){b.classList.remove('show');b.dataset.tip=old},1600);
   });
   var wave=$('wave');
@@ -224,7 +241,52 @@ a:focus-visible,button:focus-visible,input:focus-visible,#gate:focus-visible{out
   $('mu').addEventListener('click',function(){au.muted=!au.muted;vsync()});
   $('bk').addEventListener('click',function(){au.currentTime=Math.max(0,au.currentTime-10)});
   $('fw').addEventListener('click',function(){au.currentTime=Math.min(au.duration||0,au.currentTime+10)});
-  $('lp').addEventListener('click',function(){au.loop=!au.loop;this.classList.toggle('on',au.loop);this.setAttribute('aria-pressed',au.loop)});
+  /* playlist: add more tracks to this list */
+  var TRACKS=[
+    {"title": "eternalgenocide", "artist": "TOTGEBOREN", "src": "assets/song.mp3", "cover": "assets/cover.jpg"},
+    {"title": "Black Fingernails", "artist": "Lil peep", "src": "assets/songs/lil-peep-black-fingernails.mp3", "cover": "assets/covers/lil-peep-black-fingernails.jpg"},
+    {"title": "teeth", "artist": "blair", "src": "assets/songs/blair-teeth.mp3", "cover": "assets/covers/blair-teeth.jpg"},
+    {"title": "null", "artist": "imsg", "src": "assets/songs/imsg-null.mp3", "cover": "assets/covers/imsg-null.jpg"},
+    {"title": "i live another life as you are sleeping", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-i-live-another-life-as-you-are-sleeping.mp3", "cover": "assets/covers/wifiskeleton-i-live-another-life-as-you-are-sleeping.jpg"},
+    {"title": "i used to drown my neopets", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-i-used-to-drown-my-neopets.mp3", "cover": "assets/covers/wifiskeleton-i-used-to-drown-my-neopets.jpg"},
+    {"title": "vampires", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-vampires.mp3", "cover": "assets/covers/wifiskeleton-vampires.jpg"},
+    {"title": "Night , Blooming Jasmine", "artist": "fakemink", "src": "assets/songs/fakemink-night-blooming-jasmine-m4.mp3", "cover": "assets/covers/fakemink-night-blooming-jasmine-m4.jpg"},
+    {"title": "1308139885", "artist": "irina", "src": "assets/songs/irina-1308139885-m7.mp3", "cover": "assets/covers/irina-1308139885-m7.jpg"},
+    {"title": "ANXIETY_2015", "artist": "irina", "src": "assets/songs/irina-anxiety-2015-m8.mp3", "cover": "assets/covers/irina-anxiety-2015-m8.jpg"},
+    {"title": "anemic", "artist": "keepsecrets", "src": "assets/songs/keepsecrets-anemic-m10.mp3", "cover": "assets/covers/keepsecrets-anemic-m10.jpg"},
+    {"title": "giving girls cocaine", "artist": "Lil Peep & Lil Tracy", "src": "assets/songs/lil-peep-lil-tracy-giving-girls-cocaine-m12.mp3", "cover": "assets/covers/lil-peep-lil-tracy-giving-girls-cocaine-m12.jpg"},
+    {"title": "blossom", "artist": "morgue", "src": "assets/songs/morgue-blossom-m13.mp3", "cover": "assets/covers/morgue-blossom-m13.jpg"}
+  ],cur=0,
+      pl=$('pl'),pll=$('pll'),lp=$('lp');
+  function renderList(){
+    pll.innerHTML='';
+    TRACKS.forEach(function(t,i){
+      var li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.className='trk'+(i===cur?' cur':'');
+      b.innerHTML='<img alt=""><div class="tm"><b></b><span></span></div><i class="dot"></i>';
+      b.querySelector('img').src=t.cover;b.querySelector('b').textContent=t.title;b.querySelector('span').textContent=t.artist;
+      b.addEventListener('click',function(){load(i,true)});
+      li.appendChild(b);pll.appendChild(li);
+    });
+  }
+  function load(i,play){
+    cur=i;var t=TRACKS[i];
+    if(au.getAttribute('src')!==t.src)au.src=t.src;
+    $('tt').textContent=t.title;$('ta').textContent=t.artist;document.querySelector('.top .cover').src=t.cover;
+    au.loop=TRACKS.length===1;$('cur').textContent='0:00';$('dur').textContent='0:00';seek.value=0;seek.style.setProperty('--p','0%');renderList();
+    if(play){var p=au.play();if(p&&p.catch)p.catch(function(){})}
+  }
+  au.addEventListener('ended',function(){if(TRACKS.length>1)load((cur+1)%TRACKS.length,true)});
+  lp.addEventListener('click',function(){
+    var o=!pl.classList.contains('open');
+    pl.classList.toggle('open',o);pl.setAttribute('aria-hidden',!o);
+    lp.classList.toggle('on',o);lp.setAttribute('aria-expanded',o);
+  });
+  var first=Math.floor(Math.random()*TRACKS.length),last=-1;
+  try{last=parseInt(localStorage.getItem('lastTrack'),10)}catch(e){}
+  if(TRACKS.length>1&&first===last)first=(first+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length;
+  try{localStorage.setItem('lastTrack',first)}catch(e){}
+  load(first,false);
   document.addEventListener('keydown',function(e){
     if(e.code==='Space'&&gate.classList.contains('gone')&&!/INPUT|BUTTON|A/.test(e.target.tagName)){e.preventDefault();au.paused?au.play():au.pause()}
   });
