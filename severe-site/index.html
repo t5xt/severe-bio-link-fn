@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>severe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#000;--line:#242424;--fg:#fff;--mute:#a3a3a3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){--bg:#000}
+:root[data-theme="dark"]{--bg:#000}
+html{scroll-padding-top:env(safe-area-inset-top,0px);min-height:100%;background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;display:grid;place-items:center;padding:24px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ambient backdrop: the pfp, blurred, fading into black */
+.ambient{position:fixed;inset:-10%;background-size:cover;background-position:30% 20%;filter:blur(70px) grayscale(1) contrast(1.2);opacity:0;transform:scale(1.1);transition:opacity 2.4s ease;z-index:0;-webkit-mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%)}
+body.in .ambient{opacity:.08}
+#city{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;filter:none;opacity:0;transition:opacity 2.4s ease;pointer-events:none}
+body.in #city{opacity:1}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.25) 20%,rgba(0,0,0,.88) 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.09;mix-blend-mode:screen;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+::selection{background:#fff;color:#000}
+body{text-rendering:optimizeLegibility}
+button,a{-webkit-tap-highlight-color:transparent}
+button{user-select:none;-webkit-user-select:none}
+/* gate */
+#gate{position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:9;cursor:pointer;transition:opacity .8s ease,visibility .8s}
+#gate.gone{opacity:0;visibility:hidden}
+#gate div{text-align:center}
+#gate span{display:block;color:var(--mute);font-size:15px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* card */
+.card{position:relative;z-index:2;width:100%;max-width:420px;background:rgba(0,0,0,.08);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:44px 32px 30px;text-align:center;box-shadow:none;opacity:0;transform:translateY(14px);transition:opacity 1.2s .25s cubic-bezier(.16,1,.3,1),transform 1.2s .25s cubic-bezier(.16,1,.3,1)}
+body.in .card{opacity:1;transform:none}
+.spot{--mx:50%;--my:0%}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(280px circle at var(--mx) var(--my),rgba(255,255,255,.75),transparent 65%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+
+.card.ready{transition:transform .8s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.card.ready.hov{transition:transform .12s ease-out}
+body.in .card.ready{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(var(--tx,0px),var(--ty,0px),0)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(320px circle at var(--mx) var(--my),rgba(255,255,255,.07),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.card::before,.card::after{display:none}
+.ambient,.grain,.vig{display:none}
+.pfp-wrap{position:relative;width:128px;height:128px;margin:0 auto 22px}
+.pfp-wrap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--line)}
+.pfp{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#000;box-shadow:0 0 50px rgba(255,255,255,.14)}
+.pfp-wrap::after{display:none}
+.pfp{box-shadow:none;border:0}
+h1{margin:0;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.bio{margin:12px 0 0;min-height:1.5em;color:var(--mute);font-size:15px}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:var(--fg);margin-left:2px;vertical-align:-2px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+
+.links{display:flex;justify-content:center;gap:12px;margin:24px 0 18px}
+.links a,.links button{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;background:rgba(0,0,0,.3);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:var(--fg);border:1px solid var(--line);border-radius:0;cursor:pointer;transition:border-color .35s cubic-bezier(.16,1,.3,1),transform .35s cubic-bezier(.16,1,.3,1)}
+.links a::before,.links button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.links a:hover,.links button:hover{border-color:#5a5a5a;transform:translateY(-3px)}
+.links a:hover::before,.links button:hover::before{opacity:1}
+.links svg{width:20px;height:20px;fill:currentColor;position:relative}
+.links a,.links button{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.75;transition:opacity .3s,transform .35s cubic-bezier(.16,1,.3,1)}
+.links a:hover,.links button:hover{border:0;opacity:1;transform:translateY(-2px)}
+.links a::before,.links button::before{display:none}
+.links [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);padding:5px 9px;border-radius:0;background:#fff;color:#000;font-size:12px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.links [data-tip]:hover::after,.links [data-tip]:focus-visible::after,.links [data-tip].show::after{opacity:1;transform:translate(-50%,0)}
+
+/* player */
+.player{padding:10px 10px 6px;border:1px solid var(--line);border-radius:0;background:rgba(255,255,255,.02);text-align:left}
+.top{display:flex;align-items:center;gap:10px}
+.cover{width:38px;height:38px;border-radius:9px;object-fit:cover;flex:none;background:#111;border:1px solid var(--line);transition:box-shadow .6s}
+body.playing .cover{box-shadow:0 0 26px rgba(255,255,255,.22)}
+.meta{min-width:0;flex:1}
+.meta b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{color:var(--mute);font-size:11.5px}
+.eq{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+.eq i{width:3px;height:3px;background:#fff;border-radius:2px}
+body.playing .eq i{animation:eq 1s ease-in-out infinite}
+body.playing .eq i:nth-child(2){animation-delay:-.4s}
+body.playing .eq i:nth-child(3){animation-delay:-.7s}
+body.playing .eq i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{0%,100%{height:3px}50%{height:16px}}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:18px;margin:0;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#fff var(--p,0%),#2c2c2c var(--p,0%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,#fff var(--p,0%),#2c2c2c var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;margin-top:-4px;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+#seek{display:block;width:100%;margin-top:10px}
+.eq{display:none}
+.player{border:0;background:none;padding:0}
+.cover{border:0}
+body.playing .cover{box-shadow:none}
+.times{display:flex;justify-content:space-between;color:var(--mute);font-size:10.5px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;margin-top:4px}
+.side{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.side.r{justify-content:flex-end}
+.mid{display:flex;align-items:center;gap:6px}
+.ib{width:28px;height:28px;display:grid;place-items:center;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:50%;transition:color .2s,background .2s;padding:0;flex:none}
+.ib:hover{color:#fff;background:rgba(255,255,255,.08)}
+.ib.on{color:#fff;background:rgba(255,255,255,.1)}
+.ib svg{width:16px;height:16px;fill:currentColor}
+#pp{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#000;cursor:pointer;display:grid;place-items:center;transition:transform .2s;padding:0}
+#pp:hover{transform:scale(1.07)}
+#pp svg{width:14px;height:14px;fill:currentColor}
+#vol{width:52px}
+
+/* playlist */
+.plist{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.16,1,.3,1),opacity .3s,visibility .45s}
+.plist.open{grid-template-rows:1fr;opacity:1;visibility:visible}
+.plist-in{overflow:hidden;min-height:0}
+.plist ul{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line);max-height:180px;overflow-y:auto}
+.plist li{margin:0}
+.trk{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:8px;transition:background .2s}
+.trk:hover{background:rgba(255,255,255,.08)}
+.trk img{width:30px;height:30px;border-radius:6px;object-fit:cover;flex:none;background:#111}
+.trk .tm{min-width:0;flex:1}
+.trk b{display:block;font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk span{display:block;color:var(--mute);font-size:11px}
+.trk.cur b{color:#fff;font-weight:600}
+.trk .dot{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;opacity:0}
+.trk.cur .dot{opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,#gate:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:420px){.card{padding:34px 20px 22px}#vol{width:52px}}
+@media (prefers-reduced-motion:reduce){.card,#gate,.ambient,.plist{transition:none}.caret,#gate span,body.playing .eq i{animation:none}.eq i{height:10px}}
+</style>
+</head>
+<body>
+<div class="ambient" id="amb"></div>
+<canvas id="city" aria-hidden="true"></canvas>
+<div class="vig"></div>
+<div class="grain"></div>
+<div id="gate" role="button" tabindex="0" aria-label="Enter site"><div><span>click to enter</span></div></div>
+
+<main class="card spot">
+  <div class="pfp-wrap"><img class="pfp" id="pfp" src="assets/pfp.jpg" alt="severe profile picture"></div>
+  <h1>severe</h1>
+  <p class="bio">too rich to work, too poor to retire</p>
+
+  <div class="links">
+    <button class="spot" id="dc" type="button" data-tip="@severe8" aria-label="Discord, copy username @severe8"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 0-6.4 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.5.3 18a20 20 0 0 0 6 3l.7-1.1a13 13 0 0 1-2-1l.5-.4a14.3 14.3 0 0 0 12.1 0l.5.4c-.6.4-1.3.7-2 1l.7 1.1a20 20 0 0 0 6-3c.4-5.2-.7-9.7-3.5-13.6ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg></button>
+    <a class="spot" href="https://www.roblox.com/users/10786205088/profile" target="_blank" rel="noopener" data-tip="@sadvampsong" aria-label="Roblox, @sadvampsong"><svg viewBox="0 0 24 24"><path d="M5.2 1 1 18.8 18.8 23 23 5.2 5.2 1Zm8.6 13.6-4.4-1.1 1.1-4.4 4.4 1.1-1.1 4.4Z"/></svg></a>
+    <a class="spot" href="https://t.me/severe84" target="_blank" rel="noopener" data-tip="@severe84" aria-label="Telegram, @severe84"><svg viewBox="0 0 24 24"><path d="M22 3.5 2.7 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.8.9.8s.6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L23.3 5c.3-1.300-.5-1.900-1.300-1.500ZM9 13.700l9.400-5.900c.4-.3.800-.1.500.2l-7.800 7-.3 3.300L9 13.700Z"/></svg></a>
+  </div>
+
+  <div class="player">
+    <div class="top">
+      <img class="cover" src="assets/cover.jpg" alt="">
+      <div class="meta"><b id="tt">eternalgenocide</b><span id="ta">TOTGEBOREN</span></div>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+    <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    <div class="ctl">
+      <div class="side">
+        <button class="ib" id="mu" type="button" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input id="vol" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Volume">
+      </div>
+      <div class="mid">
+        <button class="ib" id="bk" type="button" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 5.5 12 10V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="700" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
+        <button id="pp" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="ic"></svg></button>
+        <button class="ib" id="fw" type="button" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path transform="translate(24 0) scale(-1 1)" d="M12 5V1L7 5.5 12 10V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.5" font-size="7" font-weight="700" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
+      </div>
+      <div class="side r">
+        <button class="ib" id="lp" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="pl"><svg viewBox="0 0 24 24"><path d="M3 6h13v2H3V6zm0 5h13v2H3v-2zm0 5h8v2H3v-2zm14-4.5V16.2A3 3 0 1 0 19 19v-7.5h3V9h-5v2.5z"/></svg></button>
+      </div>
+    </div>
+    <div class="plist" id="pl" aria-hidden="true"><div class="plist-in"><ul id="pll"></ul></div></div>
+  </div>
+  <audio id="au" preload="auto"></audio>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},au=$('au'),gate=$('gate'),ic=$('ic'),seek=$('seek'),vol=$('vol'),
+      PLAY='<path d="M7 4l13 8-13 8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+  $('amb').style.backgroundImage='url("'+$('pfp').src+'")';
+  au.volume=.5;vol.style.setProperty('--p','50%');
+  function cityInit(){
+    var c=$('city'),x=c.getContext('2d'),W,H,S,t=0,last=0,dpr=Math.min(window.devicePixelRatio||1,2),rt,
+        reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function rnd(a,b){return a+Math.random()*(b-a)}
+    function mk(s,init){
+      s.z=Math.random();s.size=9+s.z*s.z*20;s.v=40+s.z*130;
+      s.x=rnd(0,W);s.y=init?rnd(-20,H):rnd(-H*.5,-20);s.a=.08+.36*s.z;s.sw=rnd(0,6.28);
+    }
+    function build(){
+      W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+      S=[];for(var i=0,n=Math.min(150,Math.floor(W/12));i<n;i++){var s={};mk(s,true);S.push(s)}
+      S.sort(function(a,b){return a.z-b.z});
+    }
+    function draw(dt){
+      x.clearRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+      S.forEach(function(s){
+        s.y+=s.v*dt;
+        if(s.y>H+30){mk(s,false);return}
+        var e=Math.max(0,Math.min(1,s.y/70,(H-s.y)/70));
+        x.font='600 '+s.size.toFixed(1)+'px "Inter",system-ui,sans-serif';
+        x.fillStyle='rgba(255,255,255,'+(s.a*e).toFixed(3)+')';
+        x.fillText('$',s.x+Math.sin(t*.5+s.sw)*3,s.y);
+      });
+    }
+    function loop(ts){var dt=Math.min((ts-last)/1000||0,.05);last=ts;t+=dt;draw(dt);requestAnimationFrame(loop)}
+    build();draw(0);if(!reduce)requestAnimationFrame(loop);
+    addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){build();draw(0)},120)});
+  }
+  cityInit();
+  function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  function sync(){var p=au.paused;ic.innerHTML=p?PLAY:PAUSE;document.body.classList.toggle('playing',!p)}
+  function enter(){
+    gate.classList.add('gone');document.body.classList.add('in');
+    var p=au.play();if(p&&p.catch)p.catch(function(){});
+  }
+  gate.addEventListener('click',enter);
+  gate.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}});
+  $('pp').addEventListener('click',function(){au.paused?au.play():au.pause()});
+  au.addEventListener('play',sync);au.addEventListener('pause',sync);sync();
+  au.addEventListener('loadedmetadata',function(){$('dur').textContent=fmt(au.duration)});
+  au.addEventListener('timeupdate',function(){
+    if(!au.duration||seek.dragging)return;
+    var v=au.currentTime/au.duration*1000;seek.value=v;seek.style.setProperty('--p',v/10+'%');$('cur').textContent=fmt(au.currentTime);
+  });
+  seek.addEventListener('input',function(){
+    seek.dragging=true;seek.style.setProperty('--p',seek.value/10+'%');
+    if(au.duration)$('cur').textContent=fmt(seek.value/1000*au.duration);
+  });
+  seek.addEventListener('change',function(){if(au.duration)au.currentTime=seek.value/1000*au.duration;seek.dragging=false});
+  vol.addEventListener('input',function(){au.volume=+vol.value;vol.style.setProperty('--p',vol.value*100+'%')});
+  document.querySelectorAll('.links .spot').forEach(function(el){el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+  $('dc').addEventListener('click',function(){
+    var b=$('dc'),old='@severe8';
+    try{navigator.clipboard.writeText('@severe8')}catch(e){}
+    b.dataset.tip='Copied @severe8';b.classList.add('show');
+    setTimeout(function(){b.classList.remove('show');b.dataset.tip=old},1600);
+  });
+  var wave=$('wave');
+  function vsync(){wave.style.display=(au.muted||au.volume===0)?'none':''}
+  vol.addEventListener('input',function(){au.muted=false;vsync()});
+  $('mu').addEventListener('click',function(){au.muted=!au.muted;vsync()});
+  $('bk').addEventListener('click',function(){au.currentTime=Math.max(0,au.currentTime-10)});
+  $('fw').addEventListener('click',function(){au.currentTime=Math.min(au.duration||0,au.currentTime+10)});
+  /* playlist: add more tracks to this list */
+  var TRACKS=[
+    {"title": "eternalgenocide", "artist": "TOTGEBOREN", "src": "assets/song.mp3", "cover": "assets/cover.jpg"},
+    {"title": "Black Fingernails", "artist": "Lil peep", "src": "assets/songs/lil-peep-black-fingernails.mp3", "cover": "assets/covers/lil-peep-black-fingernails.jpg"},
+    {"title": "teeth", "artist": "blair", "src": "assets/songs/blair-teeth.mp3", "cover": "assets/covers/blair-teeth.jpg"},
+    {"title": "Typo", "artist": "blimeydog", "src": "assets/songs/blimeydog-typo.mp3", "cover": "assets/covers/blimeydog-typo.jpg"},
+    {"title": "stab at it", "artist": "imsg & morgue", "src": "assets/songs/imsg-morgue-stab-at-it.mp3", "cover": "assets/covers/imsg-morgue-stab-at-it.jpg"},
+    {"title": "null", "artist": "imsg", "src": "assets/songs/imsg-null.mp3", "cover": "assets/covers/imsg-null.jpg"},
+    {"title": "its pointless if u rlly think about it", "artist": "keepsecrets & witchbox", "src": "assets/songs/keepsecrets-witchbox-its-pointless-if-u-rlly-think-about-it.mp3", "cover": "assets/covers/keepsecrets-witchbox-its-pointless-if-u-rlly-think-about-it.jpg"},
+    {"title": "i live another life as you are sleeping", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-i-live-another-life-as-you-are-sleeping.mp3", "cover": "assets/covers/wifiskeleton-i-live-another-life-as-you-are-sleeping.jpg"},
+    {"title": "i used to drown my neopets", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-i-used-to-drown-my-neopets.mp3", "cover": "assets/covers/wifiskeleton-i-used-to-drown-my-neopets.jpg"},
+    {"title": "vampires", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-vampires.mp3", "cover": "assets/covers/wifiskeleton-vampires.jpg"},
+    {"title": "id rather die 4 u", "artist": "witchbox & keepsecrets", "src": "assets/songs/witchbox-keepsecrets-id-rather-die-4-u.mp3", "cover": "assets/covers/witchbox-keepsecrets-id-rather-die-4-u.jpg"},
+    {"title": "lost in thoughts", "artist": "yash & marric", "src": "assets/songs/yash-marric-lost-in-thoughts.mp3", "cover": "assets/covers/yash-marric-lost-in-thoughts.jpg"},
+    {"title": "FOUNTAINS", "artist": "BLVCK CEILING", "src": "assets/songs/blvck-ceiling-fountains-m1.mp3", "cover": "assets/covers/blvck-ceiling-fountains-m1.jpg"},
+    {"title": "днями и ночами", "artist": "BUSHIDO ZHO, Scally Milano & Полка", "src": "assets/songs/bushido-zho-scally-milano-m2.mp3", "cover": "assets/covers/bushido-zho-scally-milano-m2.jpg"},
+    {"title": "dont eat the brown acid", "artist": "comehelpglo & $lim Gucci", "src": "assets/songs/comehelpglo-lim-gucci-dont-eat-the-brown-acid-m3.mp3", "cover": "assets/covers/comehelpglo-lim-gucci-dont-eat-the-brown-acid-m3.jpg"},
+    {"title": "Night , Blooming Jasmine", "artist": "fakemink", "src": "assets/songs/fakemink-night-blooming-jasmine-m4.mp3", "cover": "assets/covers/fakemink-night-blooming-jasmine-m4.jpg"},
+    {"title": "Wookies", "artist": "fakemink", "src": "assets/songs/fakemink-wookies-m5.mp3", "cover": "assets/covers/fakemink-wookies-m5.jpg"},
+    {"title": "heart", "artist": "Icemop & lungskull", "src": "assets/songs/icemop-lungskull-heart-m6.mp3", "cover": "assets/covers/icemop-lungskull-heart-m6.jpg"},
+    {"title": "1308139885", "artist": "irina", "src": "assets/songs/irina-1308139885-m7.mp3", "cover": "assets/covers/irina-1308139885-m7.jpg"},
+    {"title": "ANXIETY_2015", "artist": "irina", "src": "assets/songs/irina-anxiety-2015-m8.mp3", "cover": "assets/covers/irina-anxiety-2015-m8.jpg"},
+    {"title": "i miss u and im at this point in my life", "artist": "jaydes", "src": "assets/songs/jaydes-i-miss-u-and-im-at-this-point-in-my-life-m9.mp3", "cover": "assets/covers/jaydes-i-miss-u-and-im-at-this-point-in-my-life-m9.jpg"},
+    {"title": "anemic", "artist": "keepsecrets", "src": "assets/songs/keepsecrets-anemic-m10.mp3", "cover": "assets/covers/keepsecrets-anemic-m10.jpg"},
+    {"title": "catch up", "artist": "keepsecrets", "src": "assets/songs/keepsecrets-catch-up-m11.mp3", "cover": "assets/covers/keepsecrets-catch-up-m11.jpg"},
+    {"title": "giving girls cocaine", "artist": "Lil Peep & Lil Tracy", "src": "assets/songs/lil-peep-lil-tracy-giving-girls-cocaine-m12.mp3", "cover": "assets/covers/lil-peep-lil-tracy-giving-girls-cocaine-m12.jpg"},
+    {"title": "blossom", "artist": "morgue", "src": "assets/songs/morgue-blossom-m13.mp3", "cover": "assets/covers/morgue-blossom-m13.jpg"},
+    {"title": "bash my head in a fucking wall maybe then ill be normal", "artist": "wifiskeleton", "src": "assets/songs/wifiskeleton-bash-my-head-in-a-fucking-wall-maybe-then-ill-b-m14.mp3", "cover": "assets/covers/wifiskeleton-bash-my-head-in-a-fucking-wall-maybe-then-ill-b-m14.jpg"},
+    {"title": "Twerk Freestyle", "artist": "J$tacks", "src": "assets/songs/jtacks-twerk-freestyle-m15.mp3", "cover": "assets/covers/jtacks-twerk-freestyle-m15.jpg"}
+  ],cur=0,
+      pl=$('pl'),pll=$('pll'),lp=$('lp');
+  function renderList(){
+    pll.innerHTML='';
+    TRACKS.forEach(function(t,i){
+      var li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.className='trk'+(i===cur?' cur':'');
+      b.innerHTML='<img alt=""><div class="tm"><b></b><span></span></div><i class="dot"></i>';
+      b.querySelector('img').src=t.cover;b.querySelector('b').textContent=t.title;b.querySelector('span').textContent=t.artist;
+      b.addEventListener('click',function(){load(i,true)});
+      li.appendChild(b);pll.appendChild(li);
+    });
+  }
+  function load(i,play){
+    cur=i;var t=TRACKS[i];
+    if(au.getAttribute('src')!==t.src)au.src=t.src;
+    $('tt').textContent=t.title;$('ta').textContent=t.artist;document.querySelector('.top .cover').src=t.cover;
+    au.loop=TRACKS.length===1;$('cur').textContent='0:00';$('dur').textContent='0:00';seek.value=0;seek.style.setProperty('--p','0%');renderList();
+    if(play){var p=au.play();if(p&&p.catch)p.catch(function(){})}
+  }
+  au.addEventListener('ended',function(){if(TRACKS.length>1)load((cur+1)%TRACKS.length,true)});
+  lp.addEventListener('click',function(){
+    var o=!pl.classList.contains('open');
+    pl.classList.toggle('open',o);pl.setAttribute('aria-hidden',!o);
+    lp.classList.toggle('on',o);lp.setAttribute('aria-expanded',o);
+  });
+  var first=Math.floor(Math.random()*TRACKS.length),last=-1;
+  try{last=parseInt(localStorage.getItem('lastTrack'),10)}catch(e){}
+  if(TRACKS.length>1&&first===last)first=(first+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length;
+  try{localStorage.setItem('lastTrack',first)}catch(e){}
+  load(first,false);
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'&&gate.classList.contains('gone')&&!/INPUT|BUTTON|A/.test(e.target.tagName)){e.preventDefault();au.paused?au.play():au.pause()}
+  });
+})();
+</script>
+</body>
+</html>
